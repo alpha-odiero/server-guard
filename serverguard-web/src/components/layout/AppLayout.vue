@@ -30,4 +30,7 @@ const app = useAppStore()
   .shell-content{padding:18px 14px 28px}
   .shell-footer{padding:14px}
 }
+@media (max-width:600px){
+  .shell-content{padding:16px 12px 24px}
+}
 </style>

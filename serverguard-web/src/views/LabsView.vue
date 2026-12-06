@@ -307,16 +307,18 @@ MaxAuthTries {{ ssh.MaxAuthTries }}</code></pre>
           > Allow MySQL (3306/tcp)</label>
         </div>
         <div>
-          <table class="tbl">
-            <thead><tr><th>Rule</th><th>Action</th><th>Note</th></tr></thead><tbody>
-              <tr
-                v-for="(r,i) in fwRules"
-                :key="i"
-              >
-                <td><code>{{ r.port }}</code></td><td>{{ r.action }}</td><td>{{ r.note }}</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-scroll">
+            <table class="tbl">
+              <thead><tr><th>Rule</th><th>Action</th><th>Note</th></tr></thead><tbody>
+                <tr
+                  v-for="(r,i) in fwRules"
+                  :key="i"
+                >
+                  <td><code>{{ r.port }}</code></td><td>{{ r.action }}</td><td>{{ r.note }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           <div class="checks">
             <span>Test connection:</span>
             <span
@@ -565,7 +567,8 @@ h1{font-family:var(--font-heading);font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0
 .feedback{margin:12px 0 0;padding-left:18px;color:var(--text-muted);line-height:1.7}
 .warn{margin-top:12px;color:#fcd34d;font-size:13px;line-height:1.7}
 .check{align-items:flex-start}
-.tbl{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}
+.table-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.tbl{min-width:560px;border-collapse:collapse;font-size:14px;margin-bottom:14px}
 .tbl th,.tbl td{border:1px solid var(--border);padding:10px 12px;text-align:left;vertical-align:top}
 .tbl th{background:var(--surface-2);color:var(--text)} .tbl td{color:var(--text-muted)}
 .checks{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--text-muted);font-size:13px;margin-bottom:12px}
@@ -593,5 +596,13 @@ h1{font-family:var(--font-heading);font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0
 .audit-actions{display:flex;gap:12px;align-items:center;margin-top:16px}
 .score{color:var(--text-muted);font-weight:600}
 @media (max-width:1000px){.perm-grid,.ssh-grid,.fw-grid,.f2b-grid{grid-template-columns:1fr}}
-@media (max-width:700px){.tabs{flex-wrap:nowrap;overflow:auto;padding-bottom:4px} .tab span{white-space:nowrap}}
+@media (max-width:700px){
+  .tabs{flex-wrap:nowrap;overflow:auto;padding:0 0 6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+  .tab{flex:0 0 auto;min-height:42px;scroll-snap-align:start}
+  .tab span{white-space:nowrap}
+  .card{padding:16px}
+  .f2b-status{flex-wrap:wrap;gap:12px}
+  .port-item{align-items:flex-start;flex-direction:column}
+  .audit-controls{flex-wrap:wrap}
+}
 </style>

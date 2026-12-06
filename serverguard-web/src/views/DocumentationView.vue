@@ -129,7 +129,7 @@ function openArticle(categorySlug: string, slug: string) {
 <style scoped>
 .page{width:100%;max-width:1280px;margin:0 auto}
 .page-head h1{margin:0 0 4px;color:var(--text)}
-.layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
 .sidebar{position:sticky;top:76px}
 .input{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;background:var(--surface);color:var(--text)}
 .cats{display:flex;flex-direction:column;gap:8px}
@@ -139,7 +139,7 @@ function openArticle(categorySlug: string, slug: string) {
 .art-link{display:block;width:100%;text-align:left;padding:8px 8px;margin-top:4px;border:0;background:transparent;border-radius:6px;color:var(--text-muted);cursor:pointer;font-size:.9rem}
 .art-link:hover{background:var(--surface-2);color:var(--text)}
 .art-link.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
-.content-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.content-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .content-head h2{margin:4px 0 0;color:var(--text)}
 .muted{color:var(--text-muted)}
 .prose{line-height:1.75;color:var(--text-muted)}
@@ -151,6 +151,7 @@ function openArticle(categorySlug: string, slug: string) {
 .prose :deep(code){background:var(--surface-2);color:var(--text);padding:2px 5px;border-radius:4px;font-family:ui-monospace,Consolas,monospace;font-size:.88em}
 .prose :deep(pre){background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto;margin:10px 0 14px}
 .prose :deep(pre code){background:transparent;padding:0;color:inherit}
+.prose :deep(table){display:block;max-width:100%;overflow-x:auto}
 .prose :deep(a){color:var(--primary)}
 .related{margin-top:20px;padding-top:14px;border-top:1px solid var(--border)}
 .related h4{margin:0 0 8px;color:var(--text)}
@@ -161,4 +162,11 @@ function openArticle(categorySlug: string, slug: string) {
 .r-title{display:block;font-size:.9rem;font-weight:600;color:var(--text)}
 .small{font-size:.8rem}.pad{padding:8px}
 @media (max-width:1000px){.layout{grid-template-columns:1fr}.sidebar{position:static}}
+@media (max-width:600px){
+  .content-head{align-items:flex-start}
+  .content-head h2{font-size:1.2rem}
+  .content :deep(.card-header){padding:14px}
+  .content :deep(.card-body){padding:14px}
+  .prose :deep(pre){max-width:100%;white-space:pre;overscroll-behavior-x:contain}
+}
 </style>

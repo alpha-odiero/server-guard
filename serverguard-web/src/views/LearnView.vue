@@ -521,5 +521,12 @@ const sidebarOpen = ref(false)
   .learn-main{padding:0}
   .article-nav{grid-template-columns:1fr}
 }
-@media (max-width:600px){.command-guide{padding:14px}.command-parts>div{grid-template-columns:1fr;gap:5px}}
+@media (max-width:600px){
+  .learn-main{padding:0}
+  .article-title{font-size:1.75rem}
+  .article-desc{font-size:.95rem}
+  .command-guide{padding:14px}
+  .command-parts>div{grid-template-columns:1fr;gap:5px}
+  .article-nav{gap:10px}
+}
 </style>
