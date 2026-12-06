@@ -1,0 +1,7 @@
+﻿# ServerGuard runtime dependencies
+# Core project uses Python standard library only.
+# Optional dev/test tools:
+# pytest>=8.0
+# PyYAML>=6.0  # optional; built-in fallback parser supports the included settings.yaml
+PyYAML>=6.0
+pytest>=8.0

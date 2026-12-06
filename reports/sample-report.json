@@ -1,0 +1,74 @@
+﻿{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "tool": {
+    "name": "ServerGuard",
+    "version": "1.0.0"
+  },
+  "target": {
+    "hostname": "sample-ubuntu",
+    "os": "Ubuntu 24.04.1 LTS",
+    "kernel": "6.8.0-35-generic",
+    "environment": "linux",
+    "is_wsl": false,
+    "python_version": "3.12.3"
+  },
+  "summary": {
+    "score": 73,
+    "max_score": 100,
+    "grade": "C",
+    "label": "Elevated risk",
+    "method": "Start at 100; subtract severity weights for FAIL (CRITICAL=20,HIGH=10,MEDIUM=5,LOW=2,INFO=0), half-weight for REVIEW, 1 per UNKNOWN (capped at 10). Not a security guarantee.",
+    "counts": {
+      "total": 6,
+      "pass": 2,
+      "fail": 2,
+      "review": 2,
+      "unknown": 0
+    }
+  },
+  "findings": [
+    {
+      "id": "SSH-001",
+      "title": "Root SSH login enabled",
+      "category": "ssh",
+      "severity": "HIGH",
+      "status": "FAIL",
+      "summary": "PermitRootLogin is yes; direct root login increases brute-force and accountability risk.",
+      "details": {"permitrootlogin": "yes"},
+      "recommendation": "Set PermitRootLogin no after confirming sudo-capable admin access.",
+      "evidence": ["permitrootlogin yes"],
+      "remediation": "Set 'PermitRootLogin no', validate with 'sshd -t', then reload sshd."
+    },
+    {
+      "id": "SSH-002",
+      "title": "SSH password authentication enabled",
+      "category": "ssh",
+      "severity": "MEDIUM",
+      "status": "REVIEW",
+      "summary": "PasswordAuthentication is enabled; passwords are more susceptible to brute-force/stuffing than keys.",
+      "details": {"passwordauthentication": "yes"},
+      "recommendation": "Prefer SSH keys. Confirm key login in a second session before disabling passwords.",
+      "evidence": ["passwordauthentication yes"],
+      "remediation": "After key login confirmed: set 'PasswordAuthentication no'."
+    },
+    {
+      "id": "FW-001",
+      "title": "UFW firewall is inactive",
+      "category": "firewall",
+      "severity": "HIGH",
+      "status": "FAIL",
+      "summary": "UFW is installed but not active.",
+      "details": {"active": false},
+      "recommendation": "Allow SSH first, then enable UFW.",
+      "evidence": ["Status: inactive"],
+      "remediation": "sudo ufw allow 22/tcp && sudo ufw enable"
+    }
+  ],
+  "metadata": {
+    "selected_categories": ["system", "accounts", "ports", "ssh", "firewall"],
+    "environment_notes": "Linux environment detected.",
+    "note": "This is a SAMPLE report for documentation/testing. It does not represent a real scanned host."
+  },
+  "disclaimer": "ServerGuard provides defensive security checks based on observed configuration. It does not guarantee protection or absence of vulnerabilities."
+}

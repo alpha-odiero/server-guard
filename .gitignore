@@ -1,0 +1,49 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+ENV/
+.env
+.env.local
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Web application
+serverguard-web/node_modules/
+serverguard-web/.vite/
+serverguard-web/.vitest-cache/
+serverguard-web/coverage/
+serverguard-web/*.tsbuildinfo
+serverguard-web/_*.py
+serverguard-web/_*.json
+serverguard-web/_*.cjs
+
+# ServerGuard runtime
+logs/*.log
+logs/*.json
+reports/*.json
+reports/*.txt
+!reports/.gitkeep
+!reports/sample-report.json
+!logs/.gitkeep
+
+# Generated project archives
+ServerGuard*.zip
+
+# OS
+.DS_Store
+Thumbs.db

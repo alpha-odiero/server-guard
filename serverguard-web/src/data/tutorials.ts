@@ -1,0 +1,7 @@
+export interface Tutorial { id:string; title:string; description:string; level:'Beginner'|'Intermediate'|'Advanced'; duration:string; category:string; steps:string[]; completedSteps:number }
+export const tutorials: Tutorial[] = [
+  { id:'t1', title:'Secure SSH in 20 Minutes', description:'Harden the most common remote access path safely.', level:'Beginner', duration:'20 min', category:'Hardening', steps:['Check effective sshd config','Create and test SSH key login','Disable root login','Disable password auth (after key test)','Validate with sshd -t and reload'], completedSteps:2 },
+  { id:'t2', title:'UFW Firewall Basics', description:'Set a safe default firewall policy without lockouts.', level:'Beginner', duration:'15 min', category:'Firewall', steps:['Check current status','Set default deny incoming','Allow SSH','Enable UFW','Verify rules'], completedSteps:4 },
+  { id:'t3', title:'Audit Users and Privileges', description:'Find risky accounts and over-privileged access.', level:'Beginner', duration:'15 min', category:'Auditing', steps:['List users and shells','Check UID 0 accounts','Review sudo group','Disable unused accounts','Document admin access'], completedSteps:1 },
+  { id:'t4', title:'Read Auth Logs for Intrusion Signs', description:'Spot brute force and suspicious logins.', level:'Intermediate', duration:'25 min', category:'Intrusion Detection', steps:['Locate auth logs','Filter failed logins','Count top source IPs','Check successful unknown logins','Add Fail2ban protection'], completedSteps:0 },
+]

@@ -1,0 +1,64 @@
+﻿# ServerGuard configuration
+# This file controls scan scope and safe remediation defaults.
+
+app:
+  name: "ServerGuard"
+  version: "1.0.0"
+  environment: "auto"  # auto|wsl|linux
+  safe_mode: true
+
+reporting:
+  output_dir: "reports"
+  default_format: "json"
+  include_command_evidence: true
+  redact_patterns:
+    - "PASSWORD"
+    - "SECRET"
+    - "TOKEN"
+    - "PRIVATE KEY"
+
+logging:
+  level: "INFO"
+  directory: "logs"
+  file_name: "serverguard.log"
+
+scan:
+  allowed_ports:
+    - 22
+  sensitive_paths:
+    - "/etc/ssh/sshd_config"
+    - "/etc/passwd"
+    - "/etc/group"
+    - "/etc/sudoers"
+    - "/etc/fstab"
+  world_writable_scan_paths:
+    - "/etc"
+    - "/usr/local/bin"
+    - "/usr/local/sbin"
+  max_world_writable_results: 50
+  command_timeout_seconds: 10
+
+ssh:
+  config_path: "/etc/ssh/sshd_config"
+  backup_dir: "reports/ssh_backups"
+  enforce_safe_checks: true
+
+firewall:
+  tool: "ufw"
+  allow_ports:
+    - 22
+  require_confirmation: true
+  require_ssh_check_before_enable: true
+
+intrusion:
+  auth_log_paths:
+    - "/var/log/auth.log"
+  fail2ban_log_paths:
+    - "/var/log/fail2ban.log"
+  suspicious_event_limit: 50
+  failed_login_threshold: 5
+
+monitoring:
+  cpu_warn_percent: 85
+  memory_warn_percent: 85
+  disk_warn_percent: 90
