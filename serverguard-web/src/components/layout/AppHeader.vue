@@ -63,7 +63,7 @@ function isActive(to: string) { return to === '/' ? route.path === '/' : route.p
         </button>
         <a
           class="icon-btn desktop-only"
-          href="https://github.com"
+          href="https://github.com/alpha-odiero/server-guard"
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Repository"

@@ -11,6 +11,179 @@ const route = useRoute()
 const router = useRouter()
 const learn = useLearningStore()
 const md = new MarkdownIt({ html: false, linkify: true, typographer: true })
+const commandGuides: Record<string, {
+  intro: string
+  examples: { title: string; command: string; description: string; parts: { code: string; meaning: string }[]; output: string; note: string; caution?: string }[]
+}> = {
+  'essential-linux-commands': {
+    intro: 'Read commands from left to right: the program comes first, followed by options and then the target. These inspection examples do not change system settings.',
+    examples: [
+      {
+        title: 'Find your current directory',
+        command: 'pwd',
+        description: 'Prints the absolute path of the shell’s current working directory.',
+        parts: [{ code: 'pwd', meaning: 'Print working directory; no elevated privileges are needed.' }],
+        output: '/home/student',
+        note: 'Illustrative output. Your username and directory will differ.',
+      },
+      {
+        title: 'Inspect SSH configuration file metadata',
+        command: 'ls -lah /etc/ssh',
+        description: 'Lists SSH configuration files and directories without changing them.',
+        parts: [
+          { code: '-l', meaning: 'Use a detailed listing with permissions, owner, size, and date.' },
+          { code: '-a', meaning: 'Include hidden entries.' },
+          { code: '-h', meaning: 'Show file sizes in a human-readable format.' },
+          { code: '/etc/ssh', meaning: 'The directory being inspected.' },
+        ],
+        output: 'drwxr-xr-x  root root  4.0K  /etc/ssh\\n-rw-r--r--  root root  1.7K  ssh_config',
+        note: 'Illustrative excerpt; installed files and permissions vary by distribution.',
+      },
+    ],
+  },
+  'using-ss': {
+    intro: 'Socket inspection is a safe first step when checking network exposure. A listening socket is not automatically a vulnerability; confirm the service is expected and its firewall scope is appropriate.',
+    examples: [
+      {
+        title: 'List listening TCP and UDP sockets',
+        command: 'ss -tuln',
+        description: 'Shows listening sockets with numeric addresses and port numbers.',
+        parts: [
+          { code: '-t', meaning: 'Include TCP sockets.' },
+          { code: '-u', meaning: 'Include UDP sockets.' },
+          { code: '-l', meaning: 'Show listening sockets.' },
+          { code: '-n', meaning: 'Do not resolve names; display numeric addresses and ports.' },
+        ],
+        output: 'Netid  State   Local Address:Port\\ntcp    LISTEN  0.0.0.0:22\\ntcp    LISTEN  127.0.0.1:5432',
+        note: 'Illustrative output. 0.0.0.0 generally means all IPv4 interfaces; 127.0.0.1 is loopback-only.',
+      },
+      {
+        title: 'Include process details',
+        command: 'sudo ss -tulnp',
+        description: 'Adds process information where the current user lacks permission to see it.',
+        parts: [
+          { code: 'sudo', meaning: 'Runs this inspection with elevated privileges; use only on a system you administer.' },
+          { code: '-p', meaning: 'Show the process associated with a socket when available.' },
+        ],
+        output: 'Netid  State   Local Address:Port  Process\\ntcp    LISTEN  0.0.0.0:22          users:(("sshd",pid=720,fd=3))',
+        note: 'Illustrative output; process names and IDs vary. Do not expose a service simply because it appears here.',
+      },
+    ],
+  },
+  'using-ip': {
+    intro: 'The ip utility reports interface addresses and routes. These read-only commands help explain how the host is connected before you make any network or firewall changes.',
+    examples: [
+      {
+        title: 'Show interface addresses briefly',
+        command: 'ip -brief address',
+        description: 'Summarizes each network interface and its assigned addresses.',
+        parts: [
+          { code: 'ip', meaning: 'Linux network configuration and inspection utility.' },
+          { code: '-brief', meaning: 'Use a compact, one-line-per-interface view.' },
+          { code: 'address', meaning: 'Show interface addresses and status.' },
+        ],
+        output: 'lo       UNKNOWN  127.0.0.1/8 ::1/128\\nens33    UP       192.0.2.10/24',
+        note: 'Illustrative addresses use documentation ranges; real interfaces and addresses vary.',
+      },
+      {
+        title: 'Inspect the routing table',
+        command: 'ip route',
+        description: 'Shows which route Linux will use to reach networks.',
+        parts: [{ code: 'route', meaning: 'Display routing information; this invocation does not change routes.' }],
+        output: 'default via 192.0.2.1 dev ens33\\n192.0.2.0/24 dev ens33 proto kernel scope link',
+        note: 'Illustrative output. The default route is commonly the path used for destinations without a more specific route.',
+      },
+    ],
+  },
+  'understanding-chmod': {
+    intro: 'Check the target and current permissions before changing them. Practice only on a disposable file in a lab directory; a wrong mode can prevent users or services from accessing required files.',
+    examples: [
+      {
+        title: 'Inspect permissions before changing them',
+        command: "stat -c '%A %a %U:%G %n' example-secret.txt",
+        description: 'Displays symbolic and numeric permissions, owner, group, and filename.',
+        parts: [
+          { code: 'stat', meaning: 'Report file metadata without modifying the file.' },
+          { code: '-c', meaning: 'Format the output using the following format string.' },
+          { code: '%A %a %U:%G %n', meaning: 'Show symbolic mode, octal mode, owner:group, and name.' },
+          { code: 'example-secret.txt', meaning: 'A disposable practice file in your lab directory.' },
+        ],
+        output: '-rw-r--r-- 644 student:student example-secret.txt',
+        note: 'Illustrative output: 644 means owner read/write, group read, and others read.',
+      },
+      {
+        title: 'Restrict a practice file to its owner',
+        command: 'chmod 600 example-secret.txt',
+        description: 'Changes the practice file to owner read/write, with no access for group or others.',
+        parts: [
+          { code: 'chmod', meaning: 'Change file permission bits; this command modifies the target.' },
+          { code: '600', meaning: 'Owner read/write (6), group none (0), others none (0).' },
+          { code: 'example-secret.txt', meaning: 'The exact file whose permissions will change.' },
+        ],
+        output: '(No output on success)',
+        note: 'Illustrative behavior. Confirm the result with stat; do not copy this path onto an unknown production file.',
+        caution: 'Run only against a disposable file you created in a lab. Avoid broad recursive chmod commands.',
+      },
+    ],
+  },
+  'allowing-ssh': {
+    intro: 'Firewall changes can interrupt remote administration. First inspect the current policy and confirm which SSH port your server actually uses.',
+    examples: [
+      {
+        title: 'Review the current UFW policy',
+        command: 'sudo ufw status verbose',
+        description: 'Reads the firewall state, default policies, and active rules.',
+        parts: [
+          { code: 'sudo', meaning: 'Requests administrator privileges to inspect firewall status.' },
+          { code: 'ufw', meaning: 'Ubuntu’s uncomplicated firewall command-line tool.' },
+          { code: 'status verbose', meaning: 'Display enabled state, defaults, and rules.' },
+        ],
+        output: 'Status: active\\nDefault: deny (incoming), allow (outgoing)\\n22/tcp ALLOW IN Anywhere',
+        note: 'Illustrative output. Validate the rule, source restrictions, and actual SSH port on your own system.',
+      },
+      {
+        title: 'Add the standard OpenSSH application rule',
+        command: 'sudo ufw allow OpenSSH',
+        description: 'Adds an inbound allow rule using the installed OpenSSH UFW application profile. It does not enable UFW.',
+        parts: [
+          { code: 'sudo', meaning: 'Firewall rule changes require administrator privileges.' },
+          { code: 'allow OpenSSH', meaning: 'Allow traffic matching the OpenSSH application profile, commonly TCP port 22.' },
+        ],
+        output: 'Rule added\\nRule added (v6)',
+        note: 'Illustrative output; the profile and responses may vary.',
+        caution: 'This changes firewall configuration. Use only with authorization, confirm the SSH port/profile, preserve console or recovery access, and verify an SSH rule before enabling a firewall remotely.',
+      },
+    ],
+  },
+  'running-the-first-security-scan': {
+    intro: 'These commands match the project CLI. Run them from the ServerGuard project root, preferably in a Linux VM or another system you are authorized to audit.',
+    examples: [
+      {
+        title: 'Run a read-only scan',
+        command: 'python3 serverguard.py scan',
+        description: 'Runs the full security scan and prints a human-readable report. The CLI also saves a JSON report to its configured reports directory.',
+        parts: [
+          { code: 'python3', meaning: 'Run the project with Python 3.' },
+          { code: 'serverguard.py', meaning: 'The repository’s CLI entry point.' },
+          { code: 'scan', meaning: 'Run all configured audit checks; scan mode is read-only.' },
+        ],
+        output: 'ServerGuard security report\\nFindings: ...\\nJSON report saved to: reports/...',
+        note: 'Illustrative output shape; actual findings depend on the host and available permissions.',
+      },
+      {
+        title: 'Print machine-readable JSON',
+        command: 'python3 serverguard.py scan --json',
+        description: 'Runs the same scan and prints the report as JSON to standard output.',
+        parts: [
+          { code: '--json', meaning: 'Serialize the report as JSON for piping or downstream processing.' },
+        ],
+        output: '{\\n  "summary": { "score": ..., "grade": ... },\\n  "findings": [...]\\n}',
+        note: 'Illustrative JSON only; fields and findings depend on the current scan. A report file is also written by the CLI.',
+      },
+    ],
+  },
+}
+const activeCommandGuide = computed(() => commandGuides[current.value?.slug || ''])
 
 const current = computed(() => {
   const cat = String(route.params.category || '')
@@ -171,6 +344,46 @@ const sidebarOpen = ref(false)
           class="article-body prose"
           v-html="renderedWithIds"
         />
+        <section
+          v-if="activeCommandGuide"
+          class="command-guide"
+          aria-labelledby="command-guide-title"
+        >
+          <h2 id="command-guide-title">
+            Commands and code explained
+          </h2>
+          <p class="guide-intro">
+            {{ activeCommandGuide.intro }}
+          </p>
+          <article
+            v-for="example in activeCommandGuide.examples"
+            :key="example.title"
+            class="command-example"
+          >
+            <h3>{{ example.title }}</h3>
+            <p>{{ example.description }}</p>
+            <pre class="command-code"><code>{{ example.command }}</code></pre>
+            <dl class="command-parts">
+              <div
+                v-for="part in example.parts"
+                :key="part.code"
+              >
+                <dt><code>{{ part.code }}</code></dt>
+                <dd>{{ part.meaning }}</dd>
+              </div>
+            </dl>
+            <p class="output-note">
+              <strong>Example output:</strong> {{ example.note }}
+            </p>
+            <pre class="sample-output"><code>{{ example.output }}</code></pre>
+            <p
+              v-if="example.caution"
+              class="command-caution"
+            >
+              <strong>Safety:</strong> {{ example.caution }}
+            </p>
+          </article>
+        </section>
 
         <div class="article-nav">
           <RouterLink
@@ -285,6 +498,19 @@ const sidebarOpen = ref(false)
 .prose :deep(td){color:var(--text-muted)}
 .prose :deep(a){color:var(--primary)}
 .prose :deep(strong){color:var(--text)}
+.command-guide{margin-top:30px;padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.command-guide>h2{font-family:var(--font-heading);font-size:1.35rem;margin:0 0 8px;color:var(--text)}
+.guide-intro,.command-example>p{color:var(--text-muted);font-size:14px;line-height:1.75}
+.command-example{padding-top:18px;margin-top:18px;border-top:1px solid var(--border)}
+.command-example h3{margin:0 0 6px;font-size:1rem;color:var(--text)}
+.command-code,.sample-output{margin:12px 0;padding:14px;overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--code-bg);color:#e2e8f0;font:13px/1.7 var(--font-mono);white-space:pre}
+.command-parts{display:grid;gap:8px;margin:12px 0}
+.command-parts>div{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:12px;align-items:start}
+.command-parts dt code{font:12px var(--font-mono);color:var(--primary);background:var(--primary-soft);padding:3px 6px;border-radius:4px}
+.command-parts dd{color:var(--text-muted);font-size:13px;line-height:1.6}
+.output-note{color:var(--text-muted);font-size:12px;line-height:1.6}
+.sample-output{margin-top:6px;color:#cbd5e1}
+.command-caution{padding:10px 12px;border:1px solid rgba(245,158,11,.25);border-radius:8px;background:var(--warning-soft);color:var(--text);font-size:13px;line-height:1.7}
 .mobile-only{display:none}
 @media (max-width:1200px){.learn-layout{grid-template-columns:260px minmax(0,1fr)} .learn-toc{display:none}}
 @media (max-width:900px){
@@ -295,4 +521,5 @@ const sidebarOpen = ref(false)
   .learn-main{padding:0}
   .article-nav{grid-template-columns:1fr}
 }
+@media (max-width:600px){.command-guide{padding:14px}.command-parts>div{grid-template-columns:1fr;gap:5px}}
 </style>
