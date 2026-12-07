@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://server-guard.vercel.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://server-guard.vercel.app/start</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://server-guard.vercel.app/learn</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://server-guard.vercel.app/labs</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/toolkit</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/docs</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://server-guard.vercel.app/resources</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://server-guard.vercel.app/videos</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://server-guard.vercel.app/projects</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://server-guard.vercel.app/assessments</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://server-guard.vercel.app/glossary</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/about</loc><changefreq>yearly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://server-guard.vercel.app/learn/01-linux-foundations/what-is-linux</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/learn/02-user-and-group-management/understanding-users-and-groups</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/learn/05-linux-networking/tcp-and-udp</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/learn/08-ssh-security/what-is-ssh</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://server-guard.vercel.app/learn/11-security-auditing-monitoring/what-is-a-security-audit</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>

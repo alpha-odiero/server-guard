@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import MarkdownIt from 'markdown-it'
 import DOMPurify from 'dompurify'
+import { setPageSeo } from '@/utils/seo'
 import { docCategories, allArticles } from '@/data/docs'
 import { assessments } from '@/data/assessments'
 import { useLearningStore } from '@/stores/learning.store'
@@ -201,7 +202,12 @@ watch(current, (a) => {
     learn.setLastLesson('/learn/' + a.categorySlug + '/' + a.slug)
     note.value = learn.getNote(a.categorySlug + '/' + a.slug)
     noteSaved.value = false
-    document.title = a.title + ' | ServerGuard'
+    setPageSeo({
+      title: a.title,
+      description: a.description,
+      path: '/learn/' + a.categorySlug + '/' + a.slug,
+      type: 'article',
+    })
   }
 }, { immediate: true })
 

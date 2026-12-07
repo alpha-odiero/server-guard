@@ -6,6 +6,7 @@ import DOMPurify from 'dompurify'
 import BaseCard from '@/components/common/BaseCard.vue'
 import BaseBadge from '@/components/common/BaseBadge.vue'
 import { useDocumentationStore } from '@/stores/documentation.store'
+import { setPageSeo } from '@/utils/seo'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,7 +20,17 @@ const activeArticle = computed(() => store.getArticleBySlug(activeCategory.value
 const rendered = computed(() => DOMPurify.sanitize(md.render(activeArticle.value?.content || '# Not found')))
 const filtered = computed(() => q.value ? store.searchDocs(q.value) : [])
 
-watch(() => route.params, () => { /* reactive via computed */ }, { immediate: true })
+watch(() => route.params, () => {
+  const article = activeArticle.value
+  if (article) {
+    setPageSeo({
+      title: article.title,
+      description: article.description,
+      path: `/docs/${activeCategory.value}/${activeSlug.value}`,
+      type: 'article',
+    })
+  }
+}, { immediate: true })
 
 function openArticle(categorySlug: string, slug: string) {
   router.push(`/docs/${categorySlug}/${slug}`)
