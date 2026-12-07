@@ -83,9 +83,9 @@ function render(time: number) {
       const distance = Math.sqrt(dx * dx + dy * dy)
       particle.proximity = Math.max(0, 1 - distance / cursorRadius)
       if (particle.proximity > 0 && distance > 0) {
-        const attraction = particle.proximity * 0.035
-        targetX += dx / distance * attraction * 12
-        targetY += dy / distance * attraction * 12
+        const attraction = particle.proximity * 10
+        targetX += dx / distance * attraction
+        targetY += dy / distance * attraction
       }
     } else {
       particle.proximity = 0
@@ -107,7 +107,8 @@ function render(time: number) {
       const distance = Math.sqrt(distanceSquared)
       const proximity = Math.max(first.proximity, second.proximity)
       const depth = (first.depth + second.depth) / 2
-      const opacity = (0.04 + depth * 0.035) * (1 + proximity * 1.5) * (1 - distance / connectionDistance)
+      const distanceFade = 0.38 + (1 - distance / connectionDistance) * 0.62
+      const opacity = (0.055 + depth * 0.035) * (1 + proximity * 0.65) * distanceFade
       context.strokeStyle = `rgba(65, 70, 78, ${opacity})`
       context.lineWidth = 0.7
       context.beginPath()
@@ -118,7 +119,7 @@ function render(time: number) {
   }
 
   for (const particle of particles) {
-    const opacity = 0.13 + particle.depth * 0.1 + particle.proximity * 0.27
+    const opacity = 0.17 + particle.depth * 0.11 + particle.proximity * 0.24
     context.fillStyle = particle.depth > 0.8 ? '#30343a' : '#69717b'
     context.globalAlpha = opacity
     context.beginPath()
