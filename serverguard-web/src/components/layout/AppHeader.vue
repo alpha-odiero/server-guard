@@ -5,6 +5,7 @@ import { useAppStore } from '@/stores/app.store'
 import { mainNav } from '@/data/navigation'
 import { Menu, Search, X, ChevronDown, ChevronRight } from '@/utils/icons'
 import GlobalSearch from '@/components/common/GlobalSearch.vue'
+import logoUrl from '@/assets/ServerGuard Shield and Penguin Logo.png'
 
 defineEmits<{ (e: 'open-search'): void }>()
 const route = useRoute()
@@ -58,27 +59,13 @@ onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); docum
           class="brand"
           aria-label="ServerGuard home"
         >
-          <span
-            class="brand-mark"
-            aria-hidden="true"
+          <img
+            :src="logoUrl"
+            class="brand-logo"
+            alt="ServerGuard logo"
+            width="44"
+            height="44"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="22"
-              height="22"
-              fill="none"
-            ><path
-              d="M12 2l7 3v5c0 5-3 7.5-7 9-4-1.5-7-4-7-9V5l7-3Z"
-              stroke="currentColor"
-              stroke-width="1.7"
-            /><path
-              d="m9 12 2 2 4-5"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            /></svg>
-          </span>
           <span class="brand-wordmark">Server<span class="brand-accent">Guard</span></span>
         </RouterLink>
 
@@ -264,7 +251,7 @@ onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); docum
 .main-bar{background:#fff}
 .main-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--color-secondary);flex-shrink:0}
-.brand-mark{width:42px;height:42px;border-radius:4px;background:var(--color-secondary);color:var(--color-primary);display:flex;align-items:center;justify-content:center}
+.brand-logo{width:44px;height:44px;object-fit:contain;flex-shrink:0;display:block}
 .brand-wordmark{font-size:1.7rem;font-weight:700;letter-spacing:-.01em;color:#0D274D;line-height:1}
 .brand-accent{color:#007EA8}
 .desktop-nav{display:flex;align-items:stretch;gap:2px;align-self:stretch}
@@ -320,5 +307,5 @@ onBeforeUnmount(() => { document.removeEventListener('click', onDocClick); docum
   .mobile-sublink-desc{display:block;color:#67696B;font-size:13px;line-height:1.55;margin-top:3px}
   .mobile-cta{display:flex;align-items:center;justify-content:center;margin-top:18px;min-height:48px;background:#00BCEB;color:#062B35;font-weight:700;text-decoration:none;border-radius:4px}
 }
-@media (max-width:520px){.brand-wordmark{font-size:1.45rem}.brand-mark{width:38px;height:38px}}
+@media (max-width:520px){.brand-wordmark{font-size:1.45rem}.brand-logo{width:38px;height:38px}}
 </style>

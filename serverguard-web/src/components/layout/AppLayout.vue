@@ -4,6 +4,7 @@ import ToastNotification from '@/components/common/ToastNotification.vue'
 import { useAppStore } from '@/stores/app.store'
 import { RouterLink, useRoute } from 'vue-router'
 import { computed } from 'vue'
+import logoUrl from '@/assets/ServerGuard Shield and Penguin Logo.png'
 const app = useAppStore()
 const route = useRoute()
 const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(String(route.name)))
@@ -26,7 +27,8 @@ const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(
       <div class="footer-inner">
         <div class="footer-brand">
           <div class="footer-logo">
-            <span class="brand-mark">SG</span><span class="brand-name">ServerGuard</span>
+            <img :src="logoUrl" class="footer-logo-img" alt="ServerGuard logo" width="44" height="44">
+            <span class="brand-name">ServerGuard</span>
           </div>
           <p class="footer-tag">
             A practical learning platform for Linux server security, auditing, and hardening.
@@ -80,7 +82,7 @@ const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(
 .site-footer{background:#1B1C1D;color:#D7D9DB;margin-top:0}
 .footer-inner{max-width:1280px;margin:0 auto;padding:56px 24px 40px;display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:48px}
 .footer-logo{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.brand-mark{width:38px;height:38px;border-radius:4px;display:flex;align-items:center;justify-content:center;background:var(--color-primary);color:#062B35;font-size:12px;font-weight:800}
+.footer-logo-img{width:44px;height:44px;object-fit:contain;flex-shrink:0;display:block}
 .brand-name{font-size:1.35rem;font-weight:700;color:#fff}
 .footer-tag{color:#D7D9DB;line-height:1.7;margin:0 0 10px;max-width:320px}
 .footer-note{color:#9FA3A7;font-size:13px;margin:0;max-width:320px;line-height:1.7}
