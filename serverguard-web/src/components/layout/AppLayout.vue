@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppHeader from './AppHeader.vue'
 import ToastNotification from '@/components/common/ToastNotification.vue'
+import ParticleNetwork from '@/components/common/ParticleNetwork.vue'
 import { useAppStore } from '@/stores/app.store'
 import { RouterLink, useRoute } from 'vue-router'
 import { computed } from 'vue'
@@ -12,6 +13,7 @@ const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(
 </script>
 <template>
   <div class="app-shell">
+    <ParticleNetwork />
     <a
       class="skip-link"
       href="#main-content"
@@ -82,7 +84,7 @@ const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(
   </div>
 </template>
 <style scoped>
-.app-shell{min-height:100vh;display:flex;flex-direction:column;background:var(--bg)}
+.app-shell{position:relative;isolation:isolate;min-height:100vh;display:flex;flex-direction:column;background:transparent}
 .shell-content{flex:1;width:100%;max-width:1320px;margin:0 auto;padding:32px 24px 48px}
 .shell-content--flush{max-width:none;padding:0}
 @media (max-width:900px){.shell-content{padding:24px 18px 36px}}
