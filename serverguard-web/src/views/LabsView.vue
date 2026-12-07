@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useLearningStore } from '@/stores/learning.store'
 import { CheckCircle, Shield, Lock, Flame, Network, Siren, SearchCheck } from '@/utils/icons'
@@ -60,7 +60,7 @@ const sshSafe = computed(()=> ssh.value.PermitRootLogin==='no' && ssh.value.Pass
 // firewall
 const fw = ref({defaultIncoming:'deny', defaultOutgoing:'allow', ssh:true, http:false, https:false, mysql:false})
 const fwRules = computed(()=>{
-  const r:any[] = [{port:'—', action: fw.value.defaultIncoming.toUpperCase(), note:'Default incoming policy'}]
+  const r:any[] = [{port:'â€”', action: fw.value.defaultIncoming.toUpperCase(), note:'Default incoming policy'}]
   if (fw.value.ssh) r.push({port:'22/tcp', action:'ALLOW', note:'SSH remote admin (required before enabling UFW on remote server)'})
   if (fw.value.http) r.push({port:'80/tcp', action:'ALLOW', note:'HTTP web traffic'})
   if (fw.value.https) r.push({port:'443/tcp', action:'ALLOW', note:'HTTPS web traffic'})
@@ -325,7 +325,7 @@ MaxAuthTries {{ ssh.MaxAuthTries }}</code></pre>
               v-for="p in [22,80,443,3306,8080]"
               :key="p"
               class="probe"
-            ><code>{{ p }}</code> → <strong :class="fwCheck(p)==='ALLOWED'?'allow':'deny'">{{ fwCheck(p) }}</strong></span>
+            ><code>{{ p }}</code> â†’ <strong :class="fwCheck(p)==='ALLOWED'?'allow':'deny'">{{ fwCheck(p) }}</strong></span>
           </div>
           <ul class="feedback">
             <li
@@ -539,7 +539,7 @@ h1{font-family:var(--font-heading);font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0
 .lead{color:var(--text-muted);line-height:1.8;margin:10px 0 0;max-width:760px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap}
 .tab{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13px;cursor:pointer}
-.tab:hover{color:var(--text);background:var(--surface-2)} .tab.active{color:var(--primary);border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.06)}
+.tab:hover{color:var(--text);background:var(--surface-2)} .tab.active{color:#005073;border-color:#C8E9F4;background:#E7F6FB}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
 .lab-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .lab-head h2{margin:0;font-size:1.3rem;color:var(--text);font-family:var(--font-heading)}
@@ -555,7 +555,7 @@ h1{font-family:var(--font-heading);font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0
 .symbolic{margin:8px 0 12px}
 .symbolic code, code{font-family:var(--font-mono);background:rgba(148,163,184,.1);padding:2px 6px;border-radius:5px}
 .risk{margin-top:12px;padding:12px;border-radius:8px;font-size:14px;line-height:1.7}
-.risk-good{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.18);color:#bbf7d0}
+.risk-good{background:#EDF6E8;border:1px solid #CBE7BE;color:#3F7A2A}
 .risk-mid{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.18);color:#fde68a}
 .risk-high{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.18);color:#fecaca}
 [data-theme="light"] .risk-good{color:#166534} [data-theme="light"] .risk-mid{color:#92400e} [data-theme="light"] .risk-high{color:#991b1b}
@@ -576,12 +576,12 @@ h1{font-family:var(--font-heading);font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0
 .allow{color:#86efac}.deny{color:#fca5a5}
 .port-list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .port-item{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;color:var(--text-muted);cursor:pointer;text-align:left}
-.port-item.active{border-color:rgba(34,197,94,.25);color:var(--text)}
+.port-item.active{border-color:#00BCEB;color:#0D274D}
 .port-note{margin-top:14px;padding:12px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.18);border-radius:8px;color:#bfdbfe;line-height:1.7}
 [data-theme="light"] .port-note{color:#1e40af}
 .f2b-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btn-primary.small,.btn-secondary.small{padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid transparent}
-.btn-primary.small{background:var(--primary);color:#052e16}
+.btn-primary.small{background:#00BCEB;color:#062B35}
 .btn-secondary.small{background:transparent;color:var(--text);border-color:var(--border)}
 .f2b-status{display:flex;gap:24px;margin-bottom:14px}
 .f2b-status .k{display:block;font-size:12px;color:var(--text-faint);margin-bottom:4px}
@@ -592,7 +592,7 @@ h1{font-family:var(--font-heading);font-size:clamp(1.8rem,3.5vw,2.6rem);margin:0
 .audit-text{color:var(--text);margin-bottom:10px;line-height:1.6}
 .audit-controls{display:flex;gap:16px;color:var(--text-muted);font-size:14px}
 .audit-result{margin-top:10px;padding:10px;border-radius:8px;font-size:13px;line-height:1.7}
-.audit-result.good{background:rgba(34,197,94,.08);color:#bbf7d0} .audit-result.bad{background:rgba(239,68,68,.08);color:#fecaca}
+.audit-result.good{background:#EDF6E8;color:#3F7A2A} .audit-result.bad{background:#FEF2F2;color:#991B1B}
 .audit-actions{display:flex;gap:12px;align-items:center;margin-top:16px}
 .score{color:var(--text-muted);font-weight:600}
 @media (max-width:1000px){.perm-grid,.ssh-grid,.fw-grid,.f2b-grid{grid-template-columns:1fr}}

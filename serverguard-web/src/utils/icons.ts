@@ -47,4 +47,11 @@ export const Flame = base('M12 22c4 0 7-3 7-7 0-3-2-6-5-9 0 3-2 4-3 6-1-2-1-5-1-
 export const Siren = base('M5 20h14 M7 20l1-9a4 4 0 0 1 8 0l1 9 M12 7v13 M9 11h6','Siren')
 export const SearchCheck = base('M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm10 2-4.3-4.3 M8 12l2 2 4-4','SearchCheck')
 export const ExternalLink = base('M14 3h7v7 M10 14 21 3 M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5','ExternalLink')
+export const Bookmark = base('M6 3h12v18l-6-4-6 4z','Bookmark')
+export const Award = base('M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 14 7 22l5-3 5 3-1.5-8','Award')
+export const Video = base('M15 10l6-4v12l-6-4 M3 6h12v12H3z','Video')
+export const NotebookPen = base('M6 3h12a2 2 0 0 1 2 2v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M4 7h16 M16 11l3-3 2 2-3 3-3 1z','NotebookPen')
+export const Layers = base('M12 3 2 8l10 5 10-5-10-5z M2 13l10 5 10-5 M2 17l10 5 10-5','Layers')
+export const Folder = base('M3 7h6l2 2h10v10H3z','Folder')
+export const Wrench = base('M21 6a6 6 0 0 1-8 5.7L6.5 18.2a2 2 0 1 1-2.8-2.8l6.5-6.5A6 6 0 0 1 17 3l-3 3 4 4 3-4z','Wrench')
 

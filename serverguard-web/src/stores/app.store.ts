@@ -4,7 +4,7 @@ import { ref, watch } from 'vue'
 export type Theme = 'dark' | 'light'
 
 export const useAppStore = defineStore('app', () => {
-  const theme = ref<Theme>('dark')
+  const theme = ref<Theme>('light')
   const sidebarCollapsed = ref(false)
   const mobileNavOpen = ref(false)
   const searchOpen = ref(false)

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { RouterLink } from 'vue-router'
 import TerminalSimulator from '@/components/terminal/TerminalSimulator.vue'
 </script>
@@ -74,7 +74,7 @@ import TerminalSimulator from '@/components/terminal/TerminalSimulator.vue'
 
     <RouterLink
       class="btn"
-      to="/learn/11-serverguard-toolkit/introduction-to-serverguard"
+      to="/learn/16-serverguard-applied-project/introduction-to-serverguard"
     >Open toolkit lessons</RouterLink>
   </div>
 </template>
@@ -88,6 +88,6 @@ import TerminalSimulator from '@/components/terminal/TerminalSimulator.vue'
 .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px}
 .card h2,.card h3{margin:0 0 10px}.card p,.card li{color:var(--text-muted);line-height:1.75}
 .card ul{margin:0;padding-left:20px}.card :deep(.term){margin-top:12px}
-.btn{align-self:flex-start;background:var(--primary);color:#052e16;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:700}
+.btn{align-self:flex-start;background:#00BCEB;color:#062B35;text-decoration:none;padding:11px 16px;border-radius:4px;font-weight:700}
 @media(max-width:700px){.grid{grid-template-columns:1fr}}
 </style>
