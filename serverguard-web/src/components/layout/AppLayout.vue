@@ -5,6 +5,7 @@ import { useAppStore } from '@/stores/app.store'
 import { RouterLink, useRoute } from 'vue-router'
 import { computed } from 'vue'
 import logoUrl from '@/assets/ServerGuard Shield and Penguin Logo.png'
+import { Github } from '@/utils/icons'
 const app = useAppStore()
 const route = useRoute()
 const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(String(route.name)))
@@ -36,6 +37,14 @@ const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(
           <p class="footer-note">
             Educational project. No real systems are scanned from this website.
           </p>
+          <a
+            class="github-link"
+            href="https://github.com/alpha-odiero/server-guard.git"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="ServerGuard on GitHub"
+            title="GitHub"
+          ><Github :size="22" /></a>
         </div>
         <div class="footer-cols">
           <div class="footer-col">
@@ -86,6 +95,9 @@ const flush = computed(() => ['home', 'lesson', 'docs', 'doc-article'].includes(
 .brand-name{font-size:1.35rem;font-weight:700;color:#fff}
 .footer-tag{color:#D7D9DB;line-height:1.7;margin:0 0 10px;max-width:320px}
 .footer-note{color:#9FA3A7;font-size:13px;margin:0;max-width:320px;line-height:1.7}
+.github-link{width:40px;height:40px;margin-top:16px;display:inline-flex;align-items:center;justify-content:center;color:#D7D9DB;border:1px solid #58595B;border-radius:4px;transition:color .18s ease,border-color .18s ease,background-color .18s ease}
+.github-link:hover,.github-link:focus-visible{color:#fff;border-color:#00BCEB;background:rgba(0,188,235,.12)}
+.github-link:focus-visible{outline:2px solid #00BCEB;outline-offset:3px}
 .footer-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .footer-col h4{color:#fff;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:0 0 16px}
 .footer-col a{display:block;color:#D7D9DB;text-decoration:none;padding:6px 0;font-size:15px;line-height:1.5}
