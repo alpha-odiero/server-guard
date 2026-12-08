@@ -4,8 +4,14 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 interface Particle {
   x: number
   y: number
+  vx: number
+  vy: number
+  ax: number
+  ay: number
   anchorX: number
   anchorY: number
+  restX: number
+  restY: number
   phase: number
   speedX: number
   speedY: number
@@ -24,8 +30,16 @@ interface Palette {
 const TAU = Math.PI * 2
 const CONNECTION_DISTANCE = 132
 const CONNECTION_DISTANCE_SQ = CONNECTION_DISTANCE * CONNECTION_DISTANCE
-const CURSOR_RADIUS = 210
-const CURSOR_PULL = 24
+
+const CURSOR_RADIUS = 240
+const CURSOR_RADIUS_SQ = CURSOR_RADIUS * CURSOR_RADIUS
+const CURSOR_STIFFNESS = 16
+const SPRING_STIFFNESS = 9
+const NEIGHBOR_STIFFNESS = 0.45
+const DAMPING = 9
+const MAX_SPEED = 900
+const MAX_SPEED_SQ = MAX_SPEED * MAX_SPEED
+
 const FRAME_INTERVAL = 1000 / 40
 const MAX_PARTICLES = 140
 const MIN_PARTICLES = 30
@@ -112,8 +126,14 @@ function createParticles() {
     return {
       x,
       y,
+      vx: 0,
+      vy: 0,
+      ax: 0,
+      ay: 0,
       anchorX: x,
       anchorY: y,
+      restX: x,
+      restY: y,
       phase: Math.random() * TAU,
       speedX: 0.1 + Math.random() * 0.22,
       speedY: 0.1 + Math.random() * 0.22,
@@ -140,7 +160,7 @@ function resize() {
 
   readTheme()
   createParticles()
-  render(0)
+  render(0, 0)
 }
 
 function scheduleResize() {
@@ -201,40 +221,84 @@ function drawParticles() {
   }
 }
 
-function render(time: number) {
+function render(time: number, dt: number) {
   if (!context) return
   context.clearRect(0, 0, width, height)
 
-  const cursorEase = 0.14
-  cursorX += (targetX - cursorX) * cursorEase
-  cursorY += (targetY - cursorY) * cursorEase
+  if (dt > 0) {
+    const cursorLerp = 1 - Math.exp(-22 * dt)
+    cursorX += (targetX - cursorX) * cursorLerp
+    cursorY += (targetY - cursorY) * cursorLerp
+  }
 
+  // Reset accelerations and refresh each particle's drifting rest position.
   for (const particle of particles) {
-    const driftX = Math.sin(time * particle.speedX + particle.phase) * particle.drift
-    const driftY = Math.cos(time * particle.speedY + particle.phase * 1.3) * particle.drift
-    let px = particle.anchorX + driftX
-    let py = particle.anchorY + driftY
+    const speedX = reducedMotion ? 0 : particle.speedX
+    const speedY = reducedMotion ? 0 : particle.speedY
+    const amp = reducedMotion ? 0 : particle.drift
+    particle.restX = particle.anchorX + Math.sin(time * speedX + particle.phase) * amp
+    particle.restY = particle.anchorY + Math.cos(time * speedY + particle.phase * 1.3) * amp
+    particle.ax = (particle.restX - particle.x) * SPRING_STIFFNESS
+    particle.ay = (particle.restY - particle.y) * SPRING_STIFFNESS
+  }
 
+  // Cursor attraction + proximity (drives both motion and visibility).
+  const proximityLerp = dt > 0 ? Math.min(1, 14 * dt) : 0
+  for (const particle of particles) {
     let proximity = 0
     if (cursorActive) {
       const dx = cursorX - particle.x
       const dy = cursorY - particle.y
-      const distance = Math.sqrt(dx * dx + dy * dy)
-
-      if (distance < CURSOR_RADIUS) {
-        proximity = 1 - distance / CURSOR_RADIUS
-        proximity = proximity * proximity * (3 - 2 * proximity)
-        if (distance > 0.001) {
-          const pull = proximity * CURSOR_PULL
-          px += (dx / distance) * pull
-          py += (dy / distance) * pull
-        }
+      const distanceSquared = dx * dx + dy * dy
+      if (distanceSquared < CURSOR_RADIUS_SQ) {
+        const distance = Math.sqrt(distanceSquared)
+        let falloff = 1 - distance / CURSOR_RADIUS
+        falloff = falloff * falloff * (3 - 2 * falloff)
+        proximity = falloff
+        particle.ax += dx * CURSOR_STIFFNESS * falloff
+        particle.ay += dy * CURSOR_STIFFNESS * falloff
       }
     }
+    particle.proximity += (proximity - particle.proximity) * (proximityLerp || 0.2)
+  }
 
-    particle.proximity += (proximity - particle.proximity) * 0.2
-    particle.x += (px - particle.x) * 0.07
-    particle.y += (py - particle.y) * 0.07
+  // Light lattice coupling so connected nodes drag each other organically.
+  for (let i = 0; i < particles.length; i++) {
+    const first = particles[i]
+    for (let j = i + 1; j < particles.length; j++) {
+      const second = particles[j]
+      const restDx = first.restX - second.restX
+      const restDy = first.restY - second.restY
+      if (restDx * restDx + restDy * restDy > CONNECTION_DISTANCE_SQ) continue
+
+      const offsetX = (first.x - second.x) - restDx
+      const offsetY = (first.y - second.y) - restDy
+      const forceX = offsetX * NEIGHBOR_STIFFNESS
+      const forceY = offsetY * NEIGHBOR_STIFFNESS
+      first.ax -= forceX
+      first.ay -= forceY
+      second.ax += forceX
+      second.ay += forceY
+    }
+  }
+
+  // Integrate spring-damper physics.
+  if (dt > 0) {
+    const damping = Math.exp(-DAMPING * dt)
+    for (const particle of particles) {
+      particle.vx = (particle.vx + particle.ax * dt) * damping
+      particle.vy = (particle.vy + particle.ay * dt) * damping
+
+      const speedSquared = particle.vx * particle.vx + particle.vy * particle.vy
+      if (speedSquared > MAX_SPEED_SQ) {
+        const limit = MAX_SPEED / Math.sqrt(speedSquared)
+        particle.vx *= limit
+        particle.vy *= limit
+      }
+
+      particle.x += particle.vx * dt
+      particle.y += particle.vy * dt
+    }
   }
 
   drawConnections()
@@ -242,20 +306,17 @@ function render(time: number) {
 }
 
 function animate(timestamp: number) {
-  if (document.hidden || reducedMotion) return
+  if (document.hidden) return
   if (timestamp - lastFrame >= FRAME_INTERVAL) {
+    const dt = lastFrame ? Math.min((timestamp - lastFrame) / 1000, 0.05) : FRAME_INTERVAL / 1000
     lastFrame = timestamp
-    render(timestamp / 1000)
+    render(timestamp / 1000, dt)
   }
   animationFrame = window.requestAnimationFrame(animate)
 }
 
 function startAnimation() {
   window.cancelAnimationFrame(animationFrame)
-  if (reducedMotion) {
-    render(0)
-    return
-  }
   lastFrame = 0
   animationFrame = window.requestAnimationFrame(animate)
 }
@@ -294,17 +355,11 @@ function onVisibilityChange() {
 
 function onMotionChange(event: MediaQueryListEvent) {
   reducedMotion = event.matches
-  if (reducedMotion) {
-    window.cancelAnimationFrame(animationFrame)
-    render(0)
-  } else {
-    startAnimation()
-  }
 }
 
 function onThemeChange() {
   readTheme()
-  if (reducedMotion) render(0)
+  render(0, 0)
 }
 
 onMounted(() => {
